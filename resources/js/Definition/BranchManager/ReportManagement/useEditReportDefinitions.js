@@ -9,11 +9,13 @@ export default function useEditReportDefinitions({assignWithRecords,staff,dateSe
         //dateは後にも使うので先に定義
         const date=Object.keys(dateSet)[0];
 
+        const defaultInputValues=getDefaultValueForEditReport({assignWithRecords,date,projectOnlyFlag})
+
         // 現場担当との共通部分
-        const commonDefinitions=useReportCommonDefinitions({defaultData:{ "date":date,"staff":staff,"projectOnlyFlag":projectOnlyFlag,"changedReportData":[]},defaultInputValues:getDefaultValueForEditReport({assignWithRecords,date,projectOnlyFlag})});
+        const commonDefinitions=useReportCommonDefinitions({defaultData:{ "date":date,"staff":staff,"projectOnlyFlag":projectOnlyFlag,"changedReportData":[]},defaultInputValues});
 
         // 何かしらの変化が生じた部位(Tailwindで枠線を色を変え太くする)
         const [changedData,setChangedData]=React.useState({});
 
-        return {...commonDefinitions,date,changedData,setChangedData};
+        return {...commonDefinitions,defaultInputValues,date,changedData,setChangedData};
 }

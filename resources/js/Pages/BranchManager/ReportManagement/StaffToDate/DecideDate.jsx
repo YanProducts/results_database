@@ -12,7 +12,7 @@ export default function ReportOverview({prefix,what,type,userName,allData}){
 
     const {data,setData,post,processing, errors,clearErrors, reset, pageMinWidth,pageMaxWidth}=useDecideDateDefinitions();
 
-    const {onDecideReport}=useDecideDateActions({data,setData,post});
+    const {onDecideReport}=useDecideDateActions({data,setData,post,allData,prefix});
 
     return(
     <Layout title={`${what}-${type}`}>
@@ -27,7 +27,7 @@ export default function ReportOverview({prefix,what,type,userName,allData}){
     {Object.entries(allData).map(([staffId,eachDataByStaff],index)=>
       <div className={`base_frame base_backColor border-black border rounded-sm ${pageMaxWidth} ${pageMinWidth} my-2`}  key={staffId}>
             <div className="text-lg font-bold border-black border-dashed border-b-0 py-1 my-2"><p className="text-center my-0">{eachDataByStaff.staff_name}</p></div>
-            <OverviewTable {...{allData:eachDataByStaff.each_data_by_staff,pageMaxWidth,pageMinWidth,onDecideReport,staffId,processing}}/>
+            <OverviewTable {...{allData:eachDataByStaff.each_data_by_staff,pageMaxWidth,pageMinWidth,onDecideReport,staffId,processing,prefix}}/>
         </div>
      )}
 

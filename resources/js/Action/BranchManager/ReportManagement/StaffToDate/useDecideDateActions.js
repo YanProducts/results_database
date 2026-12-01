@@ -2,7 +2,7 @@ import React from "react"
 import { route } from "ziggy-js";
 
 // スタッフ→日付の決定
-export default function useDecideDateActions({data,setData,post}){
+export default function useDecideDateActions({data,setData,post,allData}){
 
     // dataがセットされたらpost
     React.useEffect(()=>{
@@ -19,7 +19,6 @@ export default function useDecideDateActions({data,setData,post}){
             "date":date,
             "staffId":staffId
         })
-
     }
     return { onDecideReport }
 }

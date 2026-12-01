@@ -30,29 +30,28 @@ export default function applyOtherProjectToSameValueClick({mainProjectName,proje
                 return;
             }
 
-
-
             // その日、そのスタッフ、そのメイン案件・そのmapに割り当てられたデータ
             // キーにはmap番号が振られているので、データはvalueに入っている
             Object.values(assignDataToStaff[selectedDate][mainProjectName].each_data).forEach(function(eachAssignedData){
 
                 const identifier=projectOnlyFlag ? "plan_id" : "assign_id";
 
+                // 今入力している町目のidにおける、Laravelから送られてきたassignの値で参照される併配が記述された一式
+                const matchedAssignData=eachAssignedData.find(eachTownData=>eachTownData?.[identifier]==mainKey)
+                // 違う地図の場合はmatchする案件が見つからないので次へ(表示していない地図の場合もあり)
+                if(!matchedAssignData){
+                    return;
+                }
+
+                // 今入力している町目のidにおける、併配の案件Idの一式(編集か投稿かで分ける)
+                const subSets=isEdit ? Object.keys(matchedAssignData.sub_sets) : matchedAssignData.sub_sets;
+
+
                     // メイン案件の時
                     if(index==0){
-                        // 今入力している町目のidにおける、Laravelから送られてきた値で参照される併配が記述された一式
-                        const matchedAssignData=eachAssignedData.find(eachTownData=>eachTownData?.[identifier]==mainKey)
-
-                        // 違う地図の場合はmatchする案件が見つからないので次へ
-                        if(!matchedAssignData){
-                            return;
-                        }
-
-                        // 併配のidセットは編集か初回かで分ける
-                        const sub_sets=isEdit ?  Object.keys(matchedAssignData.sub_sets): matchedAssignData.sub_sets
 
                         // そのsubsetsのidに含まれる併配にinputValuesのmainの値のコピー
-                        sub_sets.forEach(function(eachSubId){
+                        subSets.forEach(function(eachSubId){
 
                             // 編集の場合、該当町のmainも該当町&該当サブ案件のsubがnullの場合は次へ(投稿の場合は初期のnullが存在しない)
                             if(isEdit && inputDataInTheTown.main==null && inputDataInTheTown[eachSubId]==null){
@@ -65,29 +64,31 @@ export default function applyOtherProjectToSameValueClick({mainProjectName,proje
                             }
 
                             inputMainProjectCopy[mainKey]={
-                                    ...inputDataInTheTown,
+                                // ３種類併配のときはinputDataInTheTownから既に反映が終えている可能性があるので、inputDataInTheTownをスプレッドにはしない
+                                    ...(inputMainProjectCopy?.[mainKey] ?? inputDataInTheTown),
                                     // main案件が記入されていない併配案件は0にする
                                     [eachSubId]:inputDataInTheTown?.main || 0
                             }
 
                             // changeのフラグを変化させる
                             if(isEdit){
-                                if(!(newChangedDataInTheTown.map(n=>Number(n))).includes(Number(eachSubId))){
-                                   // 新たに変化したテーブルのUIの変化の大元の変数に挿入
-                                    newChangedData[mainKey]=[...newChangedDataInTheTown, Number(eachSubId)]
-                                }
+                                // ３種類併配のときはnewChangedDataが既に反映が終えている可能性があるので、newChangedDataInTheTownをスプレッドにはしない
+                                     const currentChangedData = newChangedData[mainKey] ?? [];
+                                    if(!currentChangedData.map(Number).includes(Number(eachSubId))){
+                                        newChangedData[mainKey] =[...currentChangedData, Number(eachSubId)];
+                                    }
                             }
                           })
 
                 }else{
                         // 併配→メインを設定
-
                         // 現在操作中の併配案件名をID案件名で取得しているのがprojectId
 
-                        // 併配にその町が含まれないものはreturn
-                        if(!eachAssignedData.find(eachTownData=>Object.keys(eachTownData.sub_sets).includes(projectId.substring(2)))){
+                        // その併配が担当外の町目は外す
+                        if(!(subSets.map(innnerN=>Number(innnerN)).includes(Number(projectId.substring(2))))){
                             return;
                         }
+
 
                         // 現在のメインの枚数が、そもそも併配と同じものの場合は何もしない
                         if(inputDataInTheTown?.main==inputDataInTheTown?.[projectId.substring(2)]){

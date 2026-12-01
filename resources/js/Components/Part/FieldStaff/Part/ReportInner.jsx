@@ -34,8 +34,6 @@ export default function ReportInner({pageMinWidth,pageMaxWidth,issuedCount,retur
                 {(projectOnlyFlag &&
                 <ChoiceMapNumberWhenProjectOnly {...{projectSets,mainProjectName,dataInEachMainProject,pageMaxWidth,pageMinWidth}}/>)}
 
-
-
                     {/* メイン案件の設定が完了したら以下を表示 */}
                     {(!projectOnlyFlag ||choiceFinishedMapProjectLists.includes(mainProjectName)) &&
 

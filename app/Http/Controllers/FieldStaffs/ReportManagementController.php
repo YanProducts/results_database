@@ -82,7 +82,12 @@ class ReportManagementController extends Controller
     public function edit_report_post(CompleteEditReportRequest $request){
      try{
         // staffは自分のIdと同じ(requestでバリデーションは終了)
-         StoreEditedReports::store_edited_reports($request->date,$request->reportData,$request->staff);
+
+
+// projectOnlyFlagが入れられていない！
+
+        StoreEditedReports::store_edited_reports($request->date,$request->reportData,$request->staff,false);
+
         }catch(\Throwable $e){
             Log::info($e->getMessage());
             throw new BusinessException("データ挿入時のエラーです");

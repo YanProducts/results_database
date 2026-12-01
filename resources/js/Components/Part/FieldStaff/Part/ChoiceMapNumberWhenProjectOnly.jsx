@@ -25,7 +25,7 @@ export default function ChoiceMapNumberWhenProjectOnly({projectSets,mainProjectN
                     <div className="base_frame flex justify-center align-middle mx-auto my-3">
                         {/* 地図表示(地図番号) */}
                         <div className="bg-amber-300 text-center border border-black rounded-md p-2 mr-2 font-bold">選択中の地図：{choicedMap[mainProjectName].map(eachMapNumber=>eachMapNumber.replace(/[0-9]/g, n=>String.fromCharCode(n.charCodeAt(0) + 65248))).join("・")}</div>
-                        <div className="ml-2"><button className="border border-black base_btn text-blue-700 underline underline-offset-4 font-bold" onClick={()=>{onMapNumberChoiceReset(mainProjectName)}}>地図を変更</button></div>
+                        <div className="ml-2"><button type="button" className="border border-black base_btn text-blue-700 underline underline-offset-4 font-bold" onClick={()=>{onMapNumberChoiceReset(mainProjectName)}}>地図を変更</button></div>
                     </div>
                     }
                 </td>

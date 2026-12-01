@@ -7,7 +7,6 @@ use App\Rules\Common\PlanIdIsExistsRule;
 use App\Rules\Common\PlannedToUserInProjectOnlyRule;
 use App\Rules\Common\ProjectsExistsRule;
 use App\Rules\Common\ReportDateRule;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
 // 報告書作成における共通関数

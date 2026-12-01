@@ -109,8 +109,7 @@ class ReportManagementController extends Controller
             ]);
         }
 
-        // その日、そのスタッフのrecordsテーブルのデータ
-        $record_data=DistributionRecordHelpers::data_in_the_date_and_staff($date,$staff)[0];
+        $record_data=DistributionRecordHelpers::data_in_the_date_and_staff($date,$staff);
 
         // そのスタッフに割り当てられた案件と、それに即した結果データを返す
         return Inertia::render("BranchManager/ReportManagement/EditReport",[
@@ -161,7 +160,7 @@ class ReportManagementController extends Controller
     {
 
         try{
-            StoreEditedReports::store_edited_reports($request->date,$request->reportData,$request->staff);
+            StoreEditedReports::store_edited_reports($request->date,$request->reportData,$request->staff,$request->projectOnlyFlag);
         }catch(\Throwable $e){
             Log::info($e->getMessage());
             throw new BusinessException("データ挿入時のエラーです");

@@ -3,8 +3,6 @@
 namespace App\Http\Requests\BranchManager;
 
 use App\Rules\Common\StaffIsExistsRule;
-use App\Rules\Common\AssignExistsRule;
-use App\Rules\Common\AssignedToUserRule;
 use App\Support\Common\ValidationHelpers\ReportValidationRules;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -39,7 +37,7 @@ class CompleteEditReportRequest extends FormRequest
             // 4などidの形式
             "staff"=>$staff_rule,
             // 「営業所担当、編集」の条件で共通関数で検証
-            ...ReportValidationRules::rules($this->input("staff"),$this->input("date"),true,false)
+            ...ReportValidationRules::rules($this->input("staff"),$this->input("date"),true,$this->input("projectOnlyFlag"))
         ];
     }
 

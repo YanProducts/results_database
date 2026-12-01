@@ -16,7 +16,6 @@ class StoreAfterDistribution{
         DB::transaction(function()use($date,$report_data,$staff_id,$project_only_flag){
         if($project_only_flag){
             // 案件のみの時
-            // 通常の時
             [$assign_project_ids,$insert_array]=PrepareForFromProjectOnlyStoreDistributionRecord::prepare_for_store($date,$report_data,$staff_id,false);
 
                 // 挿入

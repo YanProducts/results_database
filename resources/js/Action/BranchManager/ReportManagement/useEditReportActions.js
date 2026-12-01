@@ -3,12 +3,12 @@ import { route } from "ziggy-js";
 import confirmMainOrSubOnlyInput from "../../FieldStaff/Part/confirmMainOrSubOnlyInput";
 import useReportCommonActions from "../../Share/useReportCommonActions";
 
-// 報告書編集の動き
-export default function useEditReportActions({prefix,date,errors,assignWithRecords,inputValues,setInputValues,setIssuedCount,setReturnedCount,setChoicedMap,setChoiceFinishedMapProjectLists,inputRefs,changedData,setChangedData,setIsConfirm,data,setData,post,setIsBigMedia,clearErrors}){
 
+// 報告書編集の動き
+export default function useEditReportActions({prefix,date,errors,assignWithRecords,inputValues,setInputValues,setIssuedCount,setReturnedCount,setChoicedMap,setChoiceFinishedMapProjectLists,inputRefs,changedData,setChangedData,setIsConfirm,data,setData,post,setIsBigMedia,clearErrors,projectOnlyFlag,defaultInputValues}){
 
     // writeと共通
-    const{onIssuedOrReturnedCountsChange,onAssignedInputChange,onInputKeyDown,onSetOtherProjectToSameValueClick,onMapNumberChange,onMapNumberChoiceDecide,onMapNumberChoiceReset,onConfirmOkClick,onConfirmCancelClick}=useReportCommonActions({assignDataToStaff:assignWithRecords,inputValues,setInputValues,inputRefs,selectedDate:date,setIssuedCount,setReturnedCount,setIsConfirm,setData,post,setChoicedMap,setChoiceFinishedMapProjectLists,setIsBigMedia,errors,clearErrors,postRoute:prefix=="branch_manager" ? "branch_manager.complete_report_post" : "field_staff.edit_report_post",isEdit:true,changedData,setChangedData});
+    const{onIssuedOrReturnedCountsChange,onAssignedInputChange,onInputKeyDown,onSetOtherProjectToSameValueClick,onMapNumberChange,onMapNumberChoiceDecide,onMapNumberChoiceReset,onConfirmOkClick,onConfirmCancelClick}=useReportCommonActions({assignDataToStaff:assignWithRecords,inputValues,setInputValues,inputRefs,selectedDate:date,setIssuedCount,setReturnedCount,setIsConfirm,setData,post,setChoicedMap,setChoiceFinishedMapProjectLists,setIsBigMedia,errors,clearErrors,postRoute:prefix=="branch_manager" ? "branch_manager.complete_report_post" : "field_staff.edit_report_post",isEdit:true,changedData,setChangedData,defaultInputValues});
 
     // もう１度日付選択から戻るとき(prefixにより分ける)
     const onStartOverClick=()=>{
@@ -25,7 +25,7 @@ export default function useEditReportActions({prefix,date,errors,assignWithRecor
 
             //projectOnlyFlagあとで入れること！
             if(!confirmMainOrSubOnlyInput({assignDataToStaff:assignWithRecords,selectedDate:date,inputValues,
-            projectOnlyFlag:projectOnlyFlag,isEdit:true})){
+            projectOnlyFlag,isEdit:true})){
                 return;
             }
 
@@ -48,13 +48,15 @@ export default function useEditReportActions({prefix,date,errors,assignWithRecor
                     // mainProjectNameは取得せずともassignIdで投稿時には紐付け可能
                     // メインはassignedIdで取得、サブはそのassignのplan_idのidをmain_idに持つproject_idで取得。
                     dataForForm.push({
-                        "assignId":eachMainId,
+                        "identifier":eachMainId,
                         // メイン案件が更新されていない場合は投稿しない
-                        ...((changedData?.[eachInputValue[0]]?.[eachMainId]).includes("main") ? {"mainCount":eachCount.main ?? 0} : {}),
+                        // 0への変更と、空のオブジェクトは明確に分ける
+                        ...((changedData?.[eachInputValue[0]]?.[eachMainId]).includes("main") ? {"mainCount":(eachCount.main || 0)} : {}),
                         // それぞれのサブ案件が更新されていない場合は投稿しない
+                        // projectIdがincludeされている上でデータなしは「入力データを空白に変更」のため、ゼロで投稿
                         "subData":
                             Object.entries(subSets).map((IdCountSets)=>
-                              (changedData?.[eachInputValue[0]]?.[eachMainId]).map(n=>Number(n)).includes(Number(IdCountSets[0])) ? {"projectId":IdCountSets[0],"subCount":IdCountSets[1]} : null
+                              (changedData?.[eachInputValue[0]]?.[eachMainId]).map(n=>Number(n)).includes(Number(IdCountSets[0])) ? {"projectId":IdCountSets[0],"subCount":IdCountSets[1] || 0} : null
                             ).filter(obj=>obj!=null) //併配が記入されていない場合(メインや他の併配物のみ記入)はnullで除去
                     })
                 }

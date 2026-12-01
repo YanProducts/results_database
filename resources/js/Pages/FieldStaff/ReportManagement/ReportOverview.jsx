@@ -26,7 +26,7 @@ export default function ReportOverview({prefix,what,type,errors,userName,allData
     {/* 編集のgetがバリデーションで戻ってきたとき */}
     <ViewValidationErrors errors={errors} minWidth={pageMinWidth} maxWidth={pageMaxWidth} validationHidden={validationHidden} mt="mt-6"/>
 
-     <OverviewTable {...{allData,pageMaxWidth,pageMinWidth,onDecideReport}} />
+     <OverviewTable {...{allData,pageMaxWidth,pageMinWidth,onDecideReport,prefix}} />
 
     {/* リンク */}
       <div className="mt-1">

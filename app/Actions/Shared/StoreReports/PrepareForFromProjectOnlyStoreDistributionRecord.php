@@ -69,6 +69,7 @@ class PrepareForFromProjectOnlyStoreDistributionRecord{
 
     // reportデータに挿入する内容の取得
     public static function get_insert_data($staff_id,$date,$report_data,$main_plan_models,$sub_plan_sets){
+
         $now=Carbon::now();
 
         $base_array=[
@@ -83,13 +84,6 @@ class PrepareForFromProjectOnlyStoreDistributionRecord{
         $data_to_store_array=[];
         foreach($report_data as $each_data){
 
-                // // editの場合、mainCountのデータがない場合は飛ばす
-                // むしろeditにこれは必要か？後で仕組みを見るべき
-                // if($from_edit && !array_key_exists("mainCount",$each_data)){
-                //     continue;
-                // }
-
-
             $plan_id=$each_data["identifier"];
             $plan_model=$main_plan_models->get($each_data["identifier"]);
             //クエリビルダではなくコレクションにgetを行えば、keyに対応するデータが返る
@@ -97,7 +91,6 @@ class PrepareForFromProjectOnlyStoreDistributionRecord{
             //上記定義でidentifierに対応するidは必ず存在(定義からこの式に到達するまでの間に更新が行われている場合はplan_idはsqlでは変更されてしまうが、その場合は外部キー制約で挿入時にリレーションエラーが生じてくれる)
 
             // 一方でplanのaddressやprojectの変更の差異に対してはエラーが生じないから要注意（未対策）
-
             $data_to_store_array[]=[
                 ...$base_array,
                 // 初期投稿で併配のみの場合は空欄になっているので「0」を記入
@@ -111,7 +104,6 @@ class PrepareForFromProjectOnlyStoreDistributionRecord{
           // 上記のplan_idをmain_idに持つサブ案件をarrayに加える
             // 報告書上で上記に対応する併配案件$each_data["subData"]に入ってる
             $data_to_store_array=self::add_sub_insert_data($base_array,$plan_id,$sub_plan_sets,$each_data["subData"],$data_to_store_array);
-
             }
         return $data_to_store_array;
     }

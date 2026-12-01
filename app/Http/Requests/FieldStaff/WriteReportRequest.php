@@ -3,8 +3,6 @@
 namespace App\Http\Requests\FieldStaff;
 use App\Support\Common\ValidationHelpers\ReportValidationRules;
 use Illuminate\Foundation\Http\FormRequest;
-use App\Rules\Common\AssignExistsRule;
-use App\Rules\Common\AssignedToUserRule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 

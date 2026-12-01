@@ -10,7 +10,6 @@ export default function TrInner({mainProjectName,projectSets,eachData,mapNumber,
 
         const identifier=projectOnlyFlag ? eachData.plan_id : eachData.assign_id;
 
-
         // 編集と作成とで併配案件のidセットの取得元を分ける
         const subProjectIdSets=isEdit ? Object.keys(eachData.sub_sets) : eachData.sub_sets;
         return(
@@ -21,8 +20,9 @@ export default function TrInner({mainProjectName,projectSets,eachData,mapNumber,
                     {Object.keys(projectSets).map(function(eachSet,index){
                         // メイン案件
                         if(index==0){
+
                             return(
-                                <td key="main" className={`border-black border-x-2 ${widthSets[2]} ${(isConfirm && !inputValues?.[mainProjectName]?.[identifier]?.["main"]) && "ui_attention"}`}>
+                                <td key="main" className={`border-black border-x-2 ${widthSets[2]} ${(isConfirm && (!inputValues?.[mainProjectName]?.[identifier]?.["main"]) && !(changedData?.[mainProjectName]?.[identifier] ?? []).includes("main") )&& "ui_attention"}`}>
                                     <MainTdInner {...{isConfirm,onAssignedInputChange,identifier,mainProjectName,trIndex,indexInMaps,index,inputValues,inputRefs,onInputKeyDown,processing,fromSimpleFlag,changedData}} />
                                 </td>
                        )}
@@ -33,7 +33,7 @@ export default function TrInner({mainProjectName,projectSets,eachData,mapNumber,
                         // 併配セット
                         return(
                             subProjectIdSets.map(subProjectIdInnAssignSets=>Number(subProjectIdInnAssignSets)).includes(subProjectId) ?
-                            <td key={"sub" + index} className={`border-black border-x-2 ${widthSets[index+2]} ${(isConfirm && !inputValues?.[mainProjectName]?.[identifier]?.[subProjectId]) &&  "ui_attention"} `}>
+                            <td key={"sub" + index} className={`border-black border-x-2 ${widthSets[index+2]} ${((isConfirm && !inputValues?.[mainProjectName]?.[identifier]?.[subProjectId]) && !(changedData?.[mainProjectName]?.[identifier] ?? []).includes(subProjectId) ) &&   "ui_attention"} `}>
                              <SubTdInner {...{isConfirm,onAssignedInputChange,identifier,subProjectId,mainProjectName,trIndex,indexInMaps,index,inputValues,inputRefs,onInputKeyDown,processing,fromSimpleFlag,changedData}}/>
                             </td>
                         :

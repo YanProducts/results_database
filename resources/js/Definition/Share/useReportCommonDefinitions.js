@@ -4,9 +4,9 @@ import React from "react";
 
 export default function useReportCommonDefinitions({defaultData,defaultInputValues}){
 
-          // フォーム
-          //スタッフか営業所担当かにより異なる
-          const { data, setData, post, processing, errors,clearErrors, reset}=useForm(defaultData);
+        // フォーム
+        //スタッフか営業所担当かにより異なる
+        const {data, setData, post, processing, errors,clearErrors, reset}=useForm(defaultData);
 
         //  報告書入力か確認か
         const [isConfirm,setIsConfirm]=React.useState(false);
@@ -36,7 +36,6 @@ export default function useReportCommonDefinitions({defaultData,defaultInputValu
         // モバイルが大きい時と小さい時で表示を買える
         const [isBigMedia,setIsBigMedia]=React.useState(window.matchMedia("(min-width:500px)").matches);
 
-        return{
-            data, setData, post, processing, errors,clearErrors, reset,isConfirm,setIsConfirm,issuedCount,setIssuedCount,returnedCount,setReturnedCount,inputValues, setInputValues,inputRefs,choicedMap,setChoicedMap,choiceFinishedMapProjectLists,setChoiceFinishedMapProjectLists,pageMinWidth,pageMaxWidth,isBigMedia,setIsBigMedia}
+        return {data, setData, post, processing, errors,clearErrors, reset,isConfirm,setIsConfirm,issuedCount,setIssuedCount,returnedCount,setReturnedCount,inputValues, setInputValues,inputRefs,choicedMap,setChoicedMap,choiceFinishedMapProjectLists,setChoiceFinishedMapProjectLists,pageMinWidth,pageMaxWidth,isBigMedia,setIsBigMedia}
 
 }

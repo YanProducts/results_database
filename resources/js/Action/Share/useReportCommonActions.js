@@ -5,7 +5,7 @@ import applyOtherProjectToSameValueClick from "./applyOtherProjectToSameValueCli
 import useTargetChangeHandler from "../BranchManager/ReportManagement/Part/useTargetChangeHandler";
 
 // 報告書の作成と編集における共通のAction
-export default function useReportCommonActions({assignDataToStaff,inputValues,setInputValues,inputRefs,selectedDate,setIssuedCount,setReturnedCount,setIsConfirm,setData,post,setChoicedMap,setChoiceFinishedMapProjectLists,setIsBigMedia,errors,clearErrors,postRoute,isEdit=false,changedData={},setChangedData=()=>{}}){
+export default function useReportCommonActions({assignDataToStaff,inputValues,setInputValues,inputRefs,selectedDate,setIssuedCount,setReturnedCount,setIsConfirm,setData,post,setChoicedMap,setChoiceFinishedMapProjectLists,setIsBigMedia,errors,clearErrors,postRoute,isEdit=false,changedData={},setChangedData=()=>{},defaultInputValues={}}){
 
     //エラー自体の削除
     useClearErrors({errors,clearErrors});
@@ -121,13 +121,29 @@ export default function useReportCommonActions({assignDataToStaff,inputValues,se
             // 最初の選択もしくはその案件が空の時はそのまま初期化、すでに選択した状態からマップの変更もしくは次のマップ選択を行う時は「前のマップにおける案件データを削除するか」を確認する
             // ここの仕様、意見次第で変わる可能性あり
             if(Object.keys(inputValues[mainProjectName] ?? {}).length && confirm("案件のデータを初期化しますか？")){
+
                 // そのほかのキーの情報を残したまま、特定のキーのセットを削除(町目ごと配布数、持ち出し、返却)
+
                 //オブジェクトで特定のキーの削除にはdeleteを使用
                 setInputValues((prev)=>{
                     const copyPrev={...prev}
                     delete copyPrev[mainProjectName];
+                    // 編集の場合は初期値を代入
+                    if(isEdit){
+                        copyPrev[mainProjectName]=defaultInputValues[mainProjectName] ?? {}
+                    }
                     return copyPrev;
                 })
+
+                // 編集の際はchangedDataのその案件の分を削除
+                if(isEdit){
+                    setChangedData((prev)=>{
+                        const copyPrev=prev;
+                        delete copyPrev[mainProjectName];
+                        return copyPrev
+                    })
+                }
+
                 setIssuedCount((prev)=>{
                     const copyPrev={...prev}
                     delete copyPrev[mainProjectName];
@@ -139,6 +155,7 @@ export default function useReportCommonActions({assignDataToStaff,inputValues,se
                     return copyPrev;
                 })
             }
+
             // その地図の町目リストの表示を隠す
             // //初期状態は以前の状態を残す
             setChoiceFinishedMapProjectLists(prev=>prev.filter(eachMainProject=>eachMainProject!=mainProjectName))

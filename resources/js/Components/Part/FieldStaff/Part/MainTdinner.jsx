@@ -4,7 +4,8 @@ import WriteReportContext from "../../../../Contexts/FieldStaffs/useWriteReportC
 export default function MainTdInner({isConfirm,onAssignedInputChange,identifier,mainProjectName,trIndex,indexInMaps,index,inputValues,inputRefs,onInputKeyDown,processing,fromSimpleFlag,changedData}){
 
     // 編集かどうかとLaravelから送信のデータ(結果のデフォルト表示に使用)//この時点では日付のデータに変換されている
-    const {isEdit=false}=React.useContext(WriteReportContext);
+    const {isEdit=false,projectOnlyFlag}=React.useContext(WriteReportContext);
+
 
     // keyDownイベントは現時点では実装されていない。後日、意見を考えて実装検討
     return(
@@ -25,9 +26,7 @@ export default function MainTdInner({isConfirm,onAssignedInputChange,identifier,
         }}/>
         :
     // 確認用(地図からのみ記入されている場合は全町確認は不要)
-    inputValues?.[mainProjectName]?.[identifier]?.["main"] || (!fromSimpleFlag ? "未記入" : "-")
-
-
-
+    // inputvalsに当該データがあるものは記入、ないものは編集の際に「データあり→空白」に変更されたものは0にする
+   (inputValues?.[mainProjectName]?.[identifier]?.["main"] || (isEdit && (changedData?.[mainProjectName]?.[identifier] ?? []).includes("main") ? 0 :  (!fromSimpleFlag && !projectOnlyFlag) ? "未記入" : "-"))
     )
 }
