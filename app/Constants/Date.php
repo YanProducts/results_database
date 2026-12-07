@@ -9,7 +9,8 @@ class Date{
     public const ProjectOverviewStartDateOffsetMonth=1;
 
     // スタッフに割り当てを行うページで今日の何日後までの割り当てをできるようにするか
-    public const StartOffsetInStaffAssignMent=0;
+    public const StartOffsetInStaffAssignMent=-30;
+    // public const StartOffsetInStaffAssignMent=0;
     public const EndOffsetInStaffAssignMent=7;
 
     // スタッフが投稿する報告書は何日前から何日後のものにするか

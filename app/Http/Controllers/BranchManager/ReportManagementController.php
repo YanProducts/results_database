@@ -5,7 +5,7 @@ namespace App\Http\Controllers\BranchManager;
 use App\Actions\BranchManager\Report\DateToStaff\GetOverviewForChoiceDate;
 use App\Actions\BranchManager\Report\DateToStaff\GetOverviewForChoiceStaff;
 use App\Actions\Shared\GetDataInStaffAndDate\GetDataInStaffAndDate;
-use App\Actions\BranchManager\Report\GetOverviewByDayInStaffToDate;
+use App\Actions\BranchManager\Report\StaffToDate\GetOverviewByDayInStaffToDate;
 use App\Actions\BranchManager\Report\JudgeAssignedPattern;
 use App\Actions\BranchManager\Report\StoreEditedReports;
 use App\Actions\Shared\GetDataInStaffAndDate\GetProjectOnlyDataInStaffAndDate;

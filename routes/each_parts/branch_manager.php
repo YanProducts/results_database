@@ -88,9 +88,20 @@ Route::prefix("branch_manager")
                     // 現在の担当の確認
                     Route::get("assign_overview","assign_overview")
                     ->name("assign_overview");
-                    // 日の選択→編集
-                    Route::get("edit_assign/{date}","edit_assign")
+
+
+                    // 日の選択→スタッフの表示
+                    Route::get("edit_assign","edit_assign")
                     ->name("edit_assign");
+
+                    // スタッフの表示(redirect)
+                    Route::get("view_edit_staff_lists","view_edit_staff_lists")
+                    ->name("view_edit_staff_lists");
+
+                    // スタッフの決定→編集画面へ
+                    Route::post("decide_assign_edit_staff","decide_assign_edit_staff")
+                    ->name("decide_assign_edit_staff");
+
                     // 日の選択→リセット(リセットは重要なので経路を違う部分からこないためにもpostが適切か)
                     Route::post("reset_assign/","reset_assign")
                     ->name("reset_assign");

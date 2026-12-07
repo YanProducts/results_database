@@ -2,6 +2,7 @@
 import React from "react";
 import AssignProjectToStaffContext from "../../../../../../Contexts/BranchManager/useAssignProjectToStaffContexts";
 export default function TownByProjectsForExplain({projectsWithRoundNumberObject,projectsAndTowns}){
+
     const {showAllTowns,onShowAllTownsClick,onCloseAllTownsClick}=React.useContext(AssignProjectToStaffContext);
     return(
     Object.keys(projectsWithRoundNumberObject).length>0 ?

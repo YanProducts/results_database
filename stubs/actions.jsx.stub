@@ -3,7 +3,7 @@ import { route } from "ziggy-js";
 import useDisappearValidation from "{{BasePath}}Share/useDisappearValidation";
 import useClearErrors from "{{BasePath}}Share/useClearErrors";
 
-export default function use{{PageName}}Actions({data,setData,post,errors,clearErrors,setValidationHidden}) {
+export default function use{{PageName}}Actions({data,setData,post,transform,errors,clearErrors,setValidationHidden}) {
 
     //エラー自体の削除
     useClearErrors({errors,clearErrors})

@@ -6,6 +6,7 @@ use App\Support\Common\ModelHelpers\AddressHelpers;
 use App\Support\Common\ModelHelpers\BranchManagerListHelpers;
 use App\Support\Common\ModelHelpers\DistributionAssignmentHelpers;
 use App\Support\Common\ModelHelpers\DistributionPlanHelpers;
+use App\Support\Common\ModelHelpers\DistributionProjectAssignmentHelpers;
 use App\Support\Common\ModelHelpers\DistributionRecordHelpers;
 use App\Support\Common\ModelHelpers\FieldStaffListHelpers;
 use App\Support\Common\ModelHelpers\ProjectHelpers;
@@ -17,21 +18,29 @@ class GetOverviewForChoiceStaff{
     public static function get_staffs_information_in_the_day($date){
 
         // その日に稼働するスタッフ、そのスタッフに割り当てられた案件(staff=>planids)、割り当て案件プランからaddressとproject(planids=>adreess_id&project_id)、それぞれ住所と案件のid
-        [$all_staff_lists,$assigned_data,$main_assigned_plans_data,$address_sets,$project_sets,$recorded_staffs]=self::get_sql_data($date);
+        [$all_staff_lists,$total_assign_data,$main_assigned_plans_data,$address_sets,$project_sets,$recorded_staffs]=self::get_sql_data($date);
 
         // その日付に来ているスタッフのデータを[id,staff_name,status=報告書提出状況、towns=スタッフが行く町目いくつか、projects=スタッフに割り当てられたメイン案件]で並び替たものを返す
-        return self::get_sorted_data($all_staff_lists,$assigned_data,$main_assigned_plans_data,$address_sets,$project_sets,$recorded_staffs);
+        return self::get_sorted_data($all_staff_lists,$total_assign_data,$main_assigned_plans_data,$address_sets,$project_sets,$recorded_staffs);
     }
 
     public static function get_sql_data($date){
         // 営業所の全スタッフ(id=>スタッフ名)
         $all_staff_lists=FieldStaffListHelpers::get_all_names_of_staffs_in_the_place(BranchManagerListHelpers::get_login_user_place_id());
 
-        // その日に、上記のスタッフにassignされているplan_idを[staff=>planidの配列]で返す
+        // その日に、上記のスタッフにassignされているplan_idを[staff=>planidの配列]で返す(通常盤)
         $assigned_data=DistributionAssignmentHelpers::get_staff_and_plan_ids_in_the_date($date,$staff_ids=$all_staff_lists->pluck("id"));
 
+        // その日に、上記のスタッフにassignされているplan_idを[staff=>planidの配列]で返す(案件オンリー盤)
+        $project_only_assign_data=DistributionProjectAssignmentHelpers::get_staff_and_plan_ids_in_the_date($date,$staff_ids);
+
+        // この日にそれぞれのスタッフに来ている案件を[staff=>planid]の配列で返す(通常と案件の両方)
+        $total_assign_data=$staff_ids->mapWithKeys(fn($staff_id)=>[
+            $staff_id=>($assigned_data[$staff_id] ?? collect())->merge(($project_only_assign_data[$staff_id]) ?? collect())->unique()->values()
+        ]);
+
         // plan_idからaddress_idとメインのproject_idを取得し、keyをplan_idでまとめる
-        $main_assigned_plans_data=DistributionPlanHelpers::get_main_data_for_insert_from_plan_id($assigned_data->flatten()->unique()->values());
+        $main_assigned_plans_data=DistributionPlanHelpers::get_main_data_for_insert_from_plan_id($total_assign_data->flatten()->unique()->values());
 
         // 住所データからidに入る市の名前の取得し、id=>住所を取得し配列で変換
         $address_sets=AddressHelpers::get_city_and_town_arrays_key_by_id($main_assigned_plans_data->pluck("address_id"));
@@ -42,26 +51,20 @@ class GetOverviewForChoiceStaff{
         // その日に、上記のスタッフにより提出されているスタッフのidセットを返す
         $recorded_staffs=DistributionRecordHelpers::get_recorded_staffs_in_the_date_and_staffs($date,$staff_ids);
 
-        return [$all_staff_lists,$assigned_data,$main_assigned_plans_data,$address_sets,$project_sets,$recorded_staffs];
+        return [$all_staff_lists,$total_assign_data,$main_assigned_plans_data,$address_sets,$project_sets,$recorded_staffs];
     }
 
     // その日付に来ているスタッフのデータを[id,staff_name,status=報告書提出状況、towns=スタッフが行く町目いくつか、projects=スタッフに割り当てられたメイン案件]で並び替え
-    public static function get_sorted_data($all_staff_lists,$assigned_data,$main_assigned_plans_data,$address_sets,$project_sets,$recorded_staffs){
-
-    // Log::info("assignされたデータ(スタッフid=>planIds)");
-    // Log::info($assigned_data);
-
-    // Log::info("assignされているメイン案件(planID=>pルオジェクトと住所のid)");
-    // Log::info($main_assigned_plans_data);
+    public static function get_sorted_data($all_staff_lists,$total_assign_data,$main_assigned_plans_data,$address_sets,$project_sets,$recorded_staffs){
 
 
         // all_staffsはid=>スタッフの名前
        return
-        $all_staff_lists->map(function($staff_data)use($assigned_data,$main_assigned_plans_data,$address_sets,$project_sets,$recorded_staffs){
+        $all_staff_lists->map(function($staff_data)use($total_assign_data,$main_assigned_plans_data,$address_sets,$project_sets,$recorded_staffs){
 
 
             // それぞれのスタッフに割り当てられたデータのプランidの取得
-            $plan_ids_in_the_date_and_staff=$assigned_data[$staff_id=$staff_data->id] ?? collect();
+            $plan_ids_in_the_date_and_staff=$total_assign_data[$staff_id=$staff_data->id] ?? collect();
 
             // 上記プランidを元に、住所と案件の配列の取得
             $address_name_lists=[];

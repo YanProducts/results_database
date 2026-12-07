@@ -16,7 +16,6 @@ class DistributionProjectAssignmentHelpers{
 
     // 該当スタッフ、該当期間における、未提出以外のデータ(status=1かどうかで行うと2日案件で2日に分けて行く予定の場合が含まれなくなるので、該当日該当スタッフのデータがあるかどうかで検証)
 
-
     // その日、そのスタッフの案件版のデータが存在するか
     public static function data_is_exists_by_the_date_and_staff($staff,$date){
         return DistributionProjectAssignment::where("staff_id",$staff)->where(function($query)use($date){
@@ -26,6 +25,14 @@ class DistributionProjectAssignmentHelpers{
         })->exists();
     }
 
+    // その日、その営業所のスタッフの案件版のデータが存在するか
+    public static function is_assign_exists_by_the_place_and_date($place_id,$date){
+        return DistributionProjectAssignment::where("staff_id",FieldStaffListHelpers::get_all_staffs_in_the_place($place_id))->where(function($query)use($date){
+            $query->where("date",$date)->orWhere(function($inner_query)use($date){
+               $inner_query->where("date","<=",$date)->where("end_date",">=",$date);
+            });
+        })->exists();
+    }
 
 
 
@@ -82,5 +89,56 @@ class DistributionProjectAssignmentHelpers{
             });
         })->pluck("id");
     }
+
+
+    // そのスタッフセット、その日における、plan_id(project_plan_idではなく)を返す
+    public static function get_staff_and_plan_ids_in_the_date($date,$staff_ids){
+
+        // 案件のみ版のproject_plan_idをスタッフ別に格納したもの
+        $project_only_project_plan_id_in_the_date=DistributionProjectAssignment::whereIn("staff_id",$staff_ids)->where(function($query)use($date){
+            $query->where("date",$date)
+            ->orWhere(function($inner_query)use($date){
+                $inner_query->where("date","<=",$date)->where("end_date",">=",$date);
+            });
+        })->get(["staff_id","project_plan_id"])->groupBy("staff_id")->map(fn($data_by_each_staff) => $data_by_each_staff->pluck("project_plan_id"));
+
+        // 取得されたproject_plan_idから逆引きしたplan_idのセット
+        $plan_ids_by_project_plan_ids=ProjectPlannedCountHelpers::get_plan_ids_by_project_planned_ids($project_only_project_plan_id_in_the_date->flatten(1));
+
+        // 最終的に[staff_id=>plan_idの配列]で返す(staff_idはすでにキーになっている)
+        return $project_only_project_plan_id_in_the_date->map(fn($each_project_plan)=>$plan_ids_by_project_plan_ids->only($each_project_plan)->flatten(1)
+        );
+    }
+
+    // 複数の該当スタッフにおけるassignはされたがsubmitされていないデータ(提出された日はすでに取得済み) date_setsを指定すると「指定された期間」のものになる。
+    // これは仕様変更かも！
+
+    public static function get_not_submitted_data_from_plural_staff_ids($staff_ids,$submitted_data_in_the_staffs_and_dates,$date_sets=null){
+
+    // staff_idとdateのセットが提出済みのものを削除
+    return DistributionProjectAssignment::whereIn("staff_id", $staff_ids)
+    ->where(function($query)use($date_sets){
+        if(!empty($date_sets)){
+            $query->whereIn("date",array_keys($date_sets));
+        }
+    })
+    ->whereNot(function($query)use($submitted_data_in_the_staffs_and_dates){
+
+    // staff_idとdateでgroupbyする？
+
+
+
+        // staff_idとdateのセットはsubmitted_data_in_the_staffs_and_datesから捕捉
+        foreach($submitted_data_in_the_staffs_and_dates as $submitted_data){
+
+            // 上記のデータをforeachで回し、削除するデータを積み重ねていく(orWhereで積み重ねる)
+            $query->orWhere(function($inner_query)use($submitted_data){
+            $inner_query->where("staff_id",$submitted_data->staff_id)->where("date",$submitted_data->distribution_date);
+            });
+        }
+    });
+    }
+
+
 
 }

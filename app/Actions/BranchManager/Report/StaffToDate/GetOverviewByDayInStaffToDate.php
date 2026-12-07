@@ -1,6 +1,6 @@
 <?php
 // 営業所：期間内の日毎の提出済or提出予定の報告書
-namespace App\Actions\BranchManager\Report;
+namespace App\Actions\BranchManager\Report\StaffToDate;
 
 use App\Support\Common\ModelHelpers\DistributionRecordHelpers;
 use App\Support\Common\GetDateRangeQuery;

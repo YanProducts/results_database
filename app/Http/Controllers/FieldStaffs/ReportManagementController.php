@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\FieldStaffs;
 
-use App\Actions\BranchManager\Report\GetOverviewByDayInStaffToDate;
+use App\Actions\BranchManager\Report\StaffToDate\GetOverviewByDayInStaffToDate;
 use App\Actions\BranchManager\Report\StoreEditedReports;
 use App\Actions\Shared\GetDataInStaffAndDate\GetDataInStaffAndDate;
 use App\Http\Controllers\Controller;

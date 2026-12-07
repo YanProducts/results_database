@@ -1,6 +1,8 @@
 import Layout from "{{BasePath}}Layout/Layout";
 import { RoleLayout } from "{{BasePath}}Layout/RoleLayout";
+import BasePageHeader from "{{BasePath}}Components/Common/BasePageHeader";
 import BaseLinkLine from "{{BasePath}}Components/Common/BaseLinkLine";
+import ViewValidationErrors from "{{BasePath}}Components/Common/ViewValidationErrors";
 import use{{PageName}}Definitions from "{{BasePath}}Definition/{{Directories}}/use{{PageName}}Definitions";
 import use{{PageName}}Actions from "{{BasePath}}Action/{{Directories}}/use{{PageName}}Actions";
 import check{{PageName}}Props from "{{BasePath}}Support/ConfirmProps/{{Directories}}/check{{PageName}}Props";
@@ -12,14 +14,21 @@ export default function {{PageName}}({ prefix, what, type }) {
     check{{PageName}}Props({})
 
     // 定義セット
-    const {data, setData, post, processing, errors,clearErrors, reset,validationHidden,setValidationHidden,pageMinWidth,pageMaxWidth} = use{{PageName}}Definitions({});
+    const {data, setData, post, transform,processing, errors,clearErrors, reset,validationHidden,setValidationHidden,pageMinWidth,pageMaxWidth} = use{{PageName}}Definitions({});
 
     // 動き
-    const {} = use{{PageName}}Actions({data,setData,post,errors,clearErrors,setValidationHidden});
+    const {} = use{{PageName}}Actions({data,setData,transform,post,errors,clearErrors,setValidationHidden});
 
     return (
         <Layout title={`${what}-${type}`}>
             <RoleLayout prefix={prefix}>
+
+                {/* ページのタイトル */}
+                <BasePageHeader {...{what,type,pageMinWidth,pageMaxWidth}}/>
+
+                {/* バリデーションエラー */}
+                <ViewValidationErrors {...{errors,validationHidden, minWidth:pageMinWidth, maxWidth:pageMaxWidth}}/>
+
 
                 {/* ページ内容 */}
 

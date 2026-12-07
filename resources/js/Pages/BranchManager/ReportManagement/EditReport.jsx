@@ -12,11 +12,6 @@ import useEditReportActions from "../../../Action/BranchManager/ReportManagement
 
 export default function EditReport({what,type,prefix,staff,dateSet,assignWithRecords,projectOnlyFlag}){
 
-
-// やることは１通常盤の編集確認、２案件版のどこでエラーが生じているかの確認
-console.log(projectOnlyFlag)
-
-
     // assignWithRecordsキーのプロジェクト名はsameProjectFlagなども想定済みのもの
     const {data, setData, post, processing, errors,clearErrors, reset,isConfirm,setIsConfirm,issuedCount,setIssuedCount,returnedCount,setReturnedCount,inputValues, setInputValues,inputRefs,choicedMap,setChoicedMap,choiceFinishedMapProjectLists,setChoiceFinishedMapProjectLists,pageMinWidth,pageMaxWidth,isBigMedia,setIsBigMedia,defaultInputValues,date,changedData,setChangedData}=useEditReportDefinitions({prefix,staff,dateSet,assignWithRecords,projectOnlyFlag});
 

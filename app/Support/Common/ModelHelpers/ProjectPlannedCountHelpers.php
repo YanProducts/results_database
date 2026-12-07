@@ -3,6 +3,7 @@
 namespace App\Support\Common\ModelHelpers;
 
 use App\Constants\Date;
+use App\Models\DistributionPlan;
 use App\Models\ProjectPlannedCount;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
@@ -94,6 +95,33 @@ class ProjectPlannedCountHelpers{
         return ProjectPlannedCount::whereIn("main_id",$main_ids)->get()->groupBy("main_id");
     }
 
+    // project_planned_countのidのセットから、その案件を持つdistribution_planのidを、project_planned_countのidごとに取得
+    public static function get_plan_ids_by_project_planned_ids($project_planned_ids){
+
+            // 取得project_id、round_number、place_idのセットを求める(これで案件が一意に決まる)
+            $planned_count_sets=ProjectPlannedCount::find($project_planned_ids,["id","project_id","round_number","place_id"]);
+
+            // 該当するproject_plan_idsが存在しない時は戻る(最も仕様中、project_planned_ids自体が空か、存在するかのどちらかに本来はなるべき)
+            if($planned_count_sets->isEmpty()){
+                return collect();
+            }
+
+            // 上記のproject_id,roud_number,place_idから一意に案件が決まった中で、そのセットを持つplan_idsを取得(N+1防止のためまとめて取得)
+            $plan_sets=DistributionPlan::select("id","project_id","round_number","place_id")->where(function($query)use($planned_count_sets){
+                $planned_count_sets->each(function($each_planned_count_set)use($query){
+                    $query->orWhere(function($inner_query)use($each_planned_count_set){
+                        $inner_query->where("project_id",$each_planned_count_set->project_id)->where("round_number",$each_planned_count_set->round_number)->where("place_id",$each_planned_count_set->place_id);
+                    });
+                });
+            })->get();
+
+            // prject_plan_idのidごとに、その案件で行く各planのidを返す
+            return $planned_count_sets->mapWithKeys(fn($each_project_plan_set)=>
+                [$each_project_plan_set->id=>
+                    $plan_sets->where("project_id",$each_project_plan_set->project_id)->where("round_number",$each_project_plan_set->round_number)->where("place_id",$each_project_plan_set->place_id)->pluck("id")
+                ]
+            );
+    }
 
 
 }

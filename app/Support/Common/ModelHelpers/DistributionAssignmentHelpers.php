@@ -33,8 +33,17 @@ class DistributionAssignmentHelpers{
          return
         //  00:00:00ではじめているので、endOfDay()を入れておかないと
           DistributionAssignment::whereBetween("date",[$date->addDays($start_offset),$date->addDays($end_offset)->endOfDay()])->whereIn("staff_id", FieldStaffListHelpers::get_all_staffs_in_the_place($place_id))->pluck("date")->unique();
-
     }
+
+    // 該当営業所、該当日(1日)のassignは存在するか
+    public static function is_assign_exists_by_the_place_and_date($place_id,$date){
+        return DistributionAssignment::whereIn("staff_id",FieldStaffListHelpers::get_all_staffs_in_the_place($place_id))->where(function($query)use($date){
+            $query->where("date",$date)->orWhere(function($inner_query)use($date){
+               $inner_query->where("date","<=",$date)->where("end_date",">=",$date);
+            });
+        })->exists();
+    }
+
 
     // 該当id、該当スタッフ、該当の日付のassignは存在するか？
     public static function is_assign_id_by_the_staff_and_date_exists($id,$staff_id,$date){
@@ -77,7 +86,7 @@ class DistributionAssignmentHelpers{
             foreach($submitted_data_in_the_staffs_and_dates as $submitted_data){
                 // 上記のデータをforeachで回し、削除するデータを積み重ねていく(orWhereで積み重ねる)
                 $query->orWhere(function($inner_query)use($submitted_data){
-                $inner_query->where("staff_id",$submitted_data->staff_id)->where("date",$submitted_data->distribution_data);
+                $inner_query->where("staff_id",$submitted_data->staff_id)->where("date",$submitted_data->distribution_date);
                 });
             }
         });

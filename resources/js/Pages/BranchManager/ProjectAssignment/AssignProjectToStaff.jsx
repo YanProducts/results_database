@@ -9,6 +9,7 @@ import AssignProjectToStaffContext from "../../../Contexts/BranchManager/useAssi
 
 
 // 案件を営業所担当に送信
+// isEditとalreadyAssignedSetsは編集時のみ
 export default function AssingProjectToStaff({prefix,what,type,projectsAndTowns,dateSets,dateProjectsIndex,assignedDays,staffs,flash={}}){
 
   // 定義(フォームなど)
@@ -16,8 +17,6 @@ export default function AssingProjectToStaff({prefix,what,type,projectsAndTowns,
 
   // 動き
   const {onSubmitBtnClick,onSelectedDateChange,onClickDateReset,onSelectedMainProjectChange,onChangeMapOrTown,onShowAllTownsClick, onCloseAllTownsClick,handleAssignChangeInMaps,handleAssignChangeInTowns,onConfirmOkClick,onConfirmCancelClick,onDuplicatedOkClick,onMovePageClick}=useAssignProjectToStaffActions({data,post,clearErrors,projectsAndTowns,staffs,assignPlan,setAssignPlan,selectedMainProject,setSelectedMainProject,needNumber,setNeedNumber,mapMeta,setMapMeta,selectedDate,setSelectedDate,isConfirm,setIsConfirm,setShowAllTowns,setAssignPlanForConfirmView,setData,duplicatedCheck,setDuplicatedCheck,flash});
-
-
 
   return(
     <AssignProjectToStaffContext.Provider value={{showAllTowns,onShowAllTownsClick,onCloseAllTownsClick}}>

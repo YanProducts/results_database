@@ -14,9 +14,8 @@ export default function useStaffAssignOverviewActions({data,setData,post,errors,
 
     // 編集
     const onEditBtnClick=(date)=>{
-        alert("実装しよう！")
-        return;
         // 編集ボタンへ(dateを変数で渡してget処理)
+        // ルートパラメータ(/{date})ではなくクエリパラメータ({})で渡し、requestで検証できるようにする
         router.visit(route("branch_manager.edit_assign",{date:date}));
     }
 
